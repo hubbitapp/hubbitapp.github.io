@@ -89,6 +89,12 @@
         if (window.top !== window || window.opener) return;
         if (!/^https:\/\/([a-z0-9-]+\.)*(googleusercontent\.com|google\.com)$/.test(e.origin)) return;
         var d = e.data;
+        if (d && d.hubbit === "nav") {
+          // Switch between the Hub and the VPA dashboard without leaving the app.
+          var want = d.page === "admin" ? HUB + "?page=admin" : HUB;
+          if (f.getAttribute("src") !== want) { f.className = ""; f.src = want; }
+          return;
+        }
         if (!d || d.hubbit !== "set" && d.hubbit !== "get") return;
         if (d.hubbit === "set") {
           if (typeof d.token === "string" && d.token) localStorage.setItem(SKEY, JSON.stringify({ t: d.token.slice(0, 200), e: String(d.email || "").slice(0, 200) }));
