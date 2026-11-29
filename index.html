@@ -81,6 +81,24 @@
     f.setAttribute("allow", "clipboard-write");
     f.onload = function() { f.className = "ready"; };
     document.getElementById("shell").appendChild(f);
+    // Keep the login on this app (the Hub lives in a frame, where phones forget it).
+    // Only the real app window answers, and only to Google-hosted pages.
+    var SKEY = "hubbitSession";
+    window.addEventListener("message", function(e) {
+      try {
+        if (window.top !== window || window.opener) return;
+        if (!/^https:\/\/([a-z0-9-]+\.)*(googleusercontent\.com|google\.com)$/.test(e.origin)) return;
+        var d = e.data;
+        if (!d || d.hubbit !== "set" && d.hubbit !== "get") return;
+        if (d.hubbit === "set") {
+          if (typeof d.token === "string" && d.token) localStorage.setItem(SKEY, JSON.stringify({ t: d.token.slice(0, 200), e: String(d.email || "").slice(0, 200) }));
+          else localStorage.removeItem(SKEY);
+        } else {
+          var v = {}; try { v = JSON.parse(localStorage.getItem(SKEY) || "{}") || {}; } catch (x) {}
+          e.source.postMessage({ hubbit: "token", token: v.t || "", email: v.e || "" }, e.origin);
+        }
+      } catch (err) {}
+    });
     // If it can't load for some reason, fall back to opening the Hub directly
     setTimeout(function() { if (f.className !== "ready") location.replace(HUB); }, 20000);
   }
